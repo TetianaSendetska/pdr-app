@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Тести ПДР</string>
+    <string name="title_activity_main">Тести ПДР</string>
+    <string name="package_name">com.tetianasendetska.pdr</string>
+    <string name="custom_url_scheme">com.tetianasendetska.pdr</string>
+</resources>

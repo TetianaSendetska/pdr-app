@@ -39,7 +39,54 @@ def draw_icon(size, maskable):
     return img.resize((size, size), Image.LANCZOS)
 
 
+BLUE = (37, 99, 235)
+
+
+def foreground(size):
+    full = draw_icon(size * 2, True)
+    px = full.load()
+    w, h = full.size
+    for y in range(h):
+        for x in range(w):
+            if px[x, y][:3] == BLUE:
+                px[x, y] = (0, 0, 0, 0)
+    full = full.resize((size, size), Image.LANCZOS)
+    canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    inner = round(size * 0.82)
+    canvas.paste(full.resize((inner, inner), Image.LANCZOS), ((size - inner) // 2, (size - inner) // 2))
+    return canvas
+
+
+def android(res):
+    legacy = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
+    for density, size in legacy.items():
+        folder = res / f"mipmap-{density}"
+        icon = draw_icon(size, False)
+        icon.save(folder / "ic_launcher.png")
+        round_icon = draw_icon(size, True)
+        mask = Image.new("L", (size, size), 0)
+        ImageDraw.Draw(mask).ellipse([0, 0, size - 1, size - 1], fill=255)
+        round_icon.putalpha(mask)
+        round_icon.save(folder / "ic_launcher_round.png")
+        foreground(round(size * 108 / 48)).save(folder / "ic_launcher_foreground.png")
+    bg = res / "values" / "ic_launcher_background.xml"
+    bg.write_text(
+        '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#2563EB</color>\n</resources>\n',
+        encoding="utf-8",
+    )
+    for splash in res.glob("drawable*/splash.png"):
+        w, h = Image.open(splash).size
+        img = Image.new("RGB", (w, h), BLUE)
+        logo_size = round(min(w, h) * 0.6)
+        logo = foreground(logo_size)
+        img.paste(logo, ((w - logo_size) // 2, (h - logo_size) // 2), logo)
+        img.save(splash)
+
+
 def main():
+    if len(sys.argv) > 2 and sys.argv[1] == "--android":
+        android(Path(sys.argv[2]))
+        return
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
     draw_icon(192, False).save(out / "icon-192.png")

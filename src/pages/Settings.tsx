@@ -102,6 +102,7 @@ export function Settings({ data }: { data: PdrData }) {
         </div>
       </div>
 
+      {!__NATIVE__ && (<>
       <h2>Офлайн</h2>
       <div className="card">
         <p className="small">
@@ -122,18 +123,23 @@ export function Settings({ data }: { data: PdrData }) {
           </button>
         )}
       </div>
+      </>)}
 
       <h2>Прогрес</h2>
       <div className="card">
-        <p className="small muted">Відповіді зберігаються на цьому пристрої. Можна зберегти копію у файл і перенести на інший.</p>
-        <div className="actions-row">
+        <p className="small muted">
+          {__NATIVE__
+            ? 'Відповіді та статистика зберігаються на цьому телефоні.'
+            : 'Відповіді зберігаються на цьому пристрої. Можна зберегти копію у файл і перенести на інший.'}
+        </p>
+        {!__NATIVE__ && <div className="actions-row">
           <button className="btn btn-secondary grow" onClick={exportFile}>
             Експорт
           </button>
           <button className="btn btn-secondary grow" onClick={() => fileRef.current?.click()}>
             Імпорт
           </button>
-        </div>
+        </div>}
         <input
           ref={fileRef}
           type="file"
